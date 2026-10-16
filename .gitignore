@@ -1,0 +1,7 @@
+Sandoval.zip
+*.out
+*.notes.txt
+*.dSYM
+.vscode/
+*.pdf
+.DS_Store
