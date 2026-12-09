@@ -11,9 +11,14 @@ int main (void) {
     int user_input;
     scanf("%d",&user_input);
 
-    for (int i = 2; i*i < user_input; i++) {
+    if (user_input < 2) {
+        printf("Please enter a number of at least 2.\n");
+        return 1;
+    }
+
+    for (long long int i = 2; i*i <= user_input; i++) {
         if (modu(user_input,i) == 0) {
-            printf("\nFactor found: %i\n", i);
+            printf("\nFactor found: %lld\n", i);
             return 0;
         }
     }

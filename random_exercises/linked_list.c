@@ -9,6 +9,9 @@ struct node
     struct node* next;
 };
 
+
+
+
 struct node* createNode (int data, struct node* next) {
     //create space for it
 
@@ -103,6 +106,23 @@ int getLinkedListLength( struct linked_list* list) {
     return counter;
 }
 
+void freeLinkedList ( struct linked_list* list) {
+    //iterate through each node, until the next == null and freeing allocated memory of each transversed node along the way.
+
+    if (list == NULL) {
+        return;
+    }
+
+    struct node* current_node = list->head;
+    free(list);
+
+    while (current_node != NULL ) {
+        struct node* next_node = current_node->next;
+        free(current_node);
+        current_node = next_node;
+    };
+}
+
 
 struct linked_list* createFromArray( int* array, int array_length ) {
 
@@ -131,38 +151,14 @@ struct linked_list* createFromArray( int* array, int array_length ) {
     }
     new_list->head = previous_node;
 
-    for (int i = 1; i < array_length; i++ ) {
-
-        struct node* current_node;
-
-        if (i != array_length-1) {
-            current_node = createNode(array[i],NULL);
-            if (current_node == NULL) {
-                freeLinkedList(new_list);
-                return NULL;
-            }
-            previous_node->next = current_node;
-            previous_node = current_node;
+    for (int i = 1; i < array_length; i++) {
+        struct node* current_node = createNode(array[i], NULL);
+        if (current_node == NULL) {
+            freeLinkedList(new_list);
+            return NULL;
         }
+        previous_node->next = current_node;
+        previous_node = current_node;
     }
     return new_list;
-}
-
-
-
-void freeLinkedList ( struct linked_list* list) {
-    //iterate through each node, until the next == null and freeing allocated memory of each transversed node along the way.
-
-    if (list == NULL) {
-        return;
-    }
-
-    struct node* current_node = list->head;
-    free(list);
-
-    while (current_node != NULL ) {
-        struct node* next_node = current_node->next;
-        free(current_node);
-        current_node = next_node;
-    };
 }

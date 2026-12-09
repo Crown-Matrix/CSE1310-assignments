@@ -1,5 +1,6 @@
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 
 
 /*
@@ -7,9 +8,9 @@
 Goals:
  - createNode(int data) [done]
  - createBST() [done]
- - insert(struct binary_search_tree* tree, int data)
- - search(struct binary_search_tree* tree, int data)
- - freeBST(struct binary_search_tree* tree)
+ - insert(struct binary_search_tree* tree, int data) [done]
+ - search(struct binary_search_tree* tree, int data) [done]
+ - freeBST(struct binary_search_tree* tree) [done]
 -----------------------------------------------------------------------------------------
 Rules:
  - Values smaller than a node go left.
@@ -34,10 +35,15 @@ struct bst {
 
 struct node* createNode(int data) {
     // allocate memory
+    // if allocation failed, return NULL
     // insert data
     // return
 
     struct node* new_node = malloc(sizeof(struct node));
+
+    if (new_node == NULL) {
+        return NULL;
+    }
 
     new_node->left = NULL;
     new_node->right = NULL;
@@ -66,7 +72,7 @@ struct bst* createBST(int root_data) {
     if (new_bst == NULL) {
         free(root);
         return NULL;
-    };
+    }
 
     new_bst->root = root;
 
@@ -75,8 +81,8 @@ struct bst* createBST(int root_data) {
 }
 
 
-int insert(struct bst* tree, int insertion) { //integer represents status ; 0 = success ; 1 = duplicate(ignored) ; 2+ = other
-    //transverse through the tree algorithmically
+int insert(struct bst* tree, int insertion) { //integer represents status ; 0 = success ; 1 = duplicate(ignored) ; 2 = allocation failure
+    //traverse through the tree algorithmically
 
     //under the ignore duplicate policy, if the current node is equal to the insertion, we return early with status code 1
 
@@ -90,7 +96,7 @@ int insert(struct bst* tree, int insertion) { //integer represents status ; 0 = 
     if (root == NULL) {
         //skip iteration, just set root to insertion
         tree->root = createNode(insertion);
-        return 0;
+        return (tree->root == NULL) ? 2 : 0;
     }
 
     while (1) {
@@ -98,7 +104,7 @@ int insert(struct bst* tree, int insertion) { //integer represents status ; 0 = 
             //left
             if (root->left == NULL) {
                 root->left = createNode(insertion);
-                return 0;
+                return (root->left == NULL) ? 2 : 0;
             } else {
                 root = root->left;
             }
@@ -107,7 +113,7 @@ int insert(struct bst* tree, int insertion) { //integer represents status ; 0 = 
             //right
             if (root->right == NULL) {
                 root->right = createNode(insertion);
-                return 0;
+                return (root->right == NULL) ? 2 : 0;
             } else {
                 root = root->right;
             }
@@ -143,14 +149,13 @@ void printTree(struct node* root) {
 
 
 int search(struct bst* tree, int target) { //integer represents status ; 0 = found ; 1 = missing ; 2+ = other
-    //transverse through the tree algorithmically
-
-    //under the ignore duplicate policy, if the current node is equal to the insertion, we return early with status code 1
+    //traverse through the tree algorithmically
 
     // so the algorithm goes:
-    //lower -> left
+    // lower -> left
     // higher -> right
-    // equal -> ignore(return)
+    // equal -> found (return 0)
+    // no child left to follow -> missing (return 1)
 
     struct node* root = tree->root;
 
@@ -160,8 +165,6 @@ int search(struct bst* tree, int target) { //integer represents status ; 0 = fou
     }
 
     while (1) {
-
-        
 
         if (root->data > target) {
             //left
@@ -188,7 +191,7 @@ int search(struct bst* tree, int target) { //integer represents status ; 0 = fou
 
 void freeTreeRoot(struct node* root) {
 
-    //edge case(from either initial input or recusion)
+    //edge case(from either initial input or recursion)
     // root = NULL
     //just return
 
@@ -226,7 +229,7 @@ void freeBST(struct bst* tree) {
 
 int countRootNodes(struct node* root) {
 
-    //edge case(from either initial input or recusion)
+    //edge case(from either initial input or recursion)
     // root = NULL
     //just return 0 cuz nothing to count
 
@@ -297,18 +300,9 @@ int main(void) {
     printf("Search 4:  %d (expected 1)\n", search(tree, 4));
 
 
-    printf("The amount of nodes in this tree is: %d\n", countTreeNodes(tree));
+    printf("The amount of nodes in this tree is: %d (expected 7)\n", countTreeNodes(tree));
 
     freeBST(tree);
 
     return 0;
-}
-
-
-int* rootToArray(struct node* root, int tree_length /*can be null if you want the function to find for you*/) {
-
-    if (tree_length == NULL) {
-        tree_length = countRootNodes(root);
-    }
-    
 }
